@@ -5,12 +5,18 @@ import requests
 import streamlit as st
 from PIL import Image
 
-st.set_page_config(page_title="Visor de Perfiles Instagram", page_icon="📸")
+st.set_page_config(
+    page_title="Visor de Perfiles Instagram",
+    page_icon="📸",
+    layout="centered",
+)
+
 st.title("📸 Visor de Perfiles de Instagram")
 st.caption("Herramienta personal • Solo perfiles públicos")
 
-password = st.text_input("Contraseña", type="perfil123")
-if password != st.secrets["perfil123"]:
+# === CONTRASEÑA ===
+password = st.text_input("Contraseña", type="password", placeholder="Escribe la contraseña")
+if password != "perfil123":
     st.warning("Escribe la contraseña correcta para continuar")
     st.stop()
 
@@ -34,8 +40,16 @@ def obtener_perfil(username):
     }
 
 
+def format_num(n):
+    """Formatea números de forma segura"""
+    return "N/A" if n is None else f"{n:,}"
+
+
 with st.form("busqueda"):
-    username = st.text_input("Nombre de usuario", placeholder="ej: nasa")
+    username = st.text_input(
+        "Nombre de usuario de Instagram (sin @)",
+        placeholder="ej: nasa, cristiano, etc.",
+    )
     buscar = st.form_submit_button("Buscar perfil", type="primary", width="stretch")
 
 if buscar:
@@ -45,7 +59,7 @@ if buscar:
         st.stop()
 
     try:
-        with st.spinner("Buscando perfil..."):
+        with st.spinner("Buscando perfil... espera unos segundos"):
             perfil = obtener_perfil(username)
     except instaloader.exceptions.ProfileNotExistsException:
         st.error("No se encontró el perfil. Revisa el nombre o inténtalo más tarde.")
@@ -54,6 +68,7 @@ if buscar:
         st.error(f"Instagram no respondió correctamente. Detalle: {e}")
         st.stop()
 
+    # Foto de perfil
     try:
         r = requests.get(perfil["foto"], timeout=10)
         r.raise_for_status()
@@ -66,12 +81,14 @@ if buscar:
     st.text(f"Biografía: {perfil['bio'] or 'Sin biografía'}")
 
     col1, col2, col3 = st.columns(3)
-    col1.metric("Seguidores", f"{perfil['seguidores']:,}")
-    col2.metric("Seguidos", f"{perfil['seguidos']:,}")
-    col3.metric("Publicaciones", f"{perfil['publicaciones']:,}")
+    col1.metric("Seguidores", format_num(perfil["seguidores"]))
+    col2.metric("Seguidos", format_num(perfil["seguidos"]))
+    col3.metric("Publicaciones", format_num(perfil["publicaciones"]))
 
     st.write(f"**Verificado:** {'✅ Sí' if perfil['verificado'] else '❌ No'}")
     st.write(f"**Cuenta privada:** {'🔒 Sí' if perfil['privada'] else '🌐 No'}")
+
     if perfil["link"]:
         st.text(f"Link externo: {perfil['link']}")
+
     st.caption(f"ID del perfil: `{perfil['id']}`")
