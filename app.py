@@ -9,8 +9,8 @@ st.set_page_config(page_title="Visor de Perfiles Instagram", page_icon="📸")
 st.title("📸 Visor de Perfiles de Instagram")
 st.caption("Herramienta personal • Solo perfiles públicos")
 
-password = st.text_input("Contraseña", type="password")
-if password != st.secrets["password"]:
+password = st.text_input("Contraseña", type="perfil123")
+if password != st.secrets["perfil123"]:
     st.warning("Escribe la contraseña correcta para continuar")
     st.stop()
 
