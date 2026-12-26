@@ -13,11 +13,11 @@ st.set_page_config(
 st.title("📸 Visor de Perfiles de Instagram")
 st.caption("Herramienta personal • Solo perfiles públicos")
 
-# === PROTECCIÓN CON CONTRASEÑA (descomenta si quieres) ===
-# password = st.text_input("Contraseña", type="password")
-# if password != "1234":          # <-- cambia esta contraseña
-#     st.warning("Contraseña incorrecta")
-#     st.stop()
+# === CONTRASEÑA ===
+password = st.text_input("Contraseña", type="password", placeholder="Escribe la contraseña")
+if password != "perfil123":
+    st.warning("Escribe la contraseña correcta para continuar")
+    st.stop()
 
 username = st.text_input(
     "Nombre de usuario de Instagram (sin @)",
@@ -26,7 +26,16 @@ username = st.text_input(
 
 buscar = st.button("Buscar perfil", type="primary", use_container_width=True)
 
-if buscar or (username and len(username) > 0):
+def format_num(n):
+    """Formatea números de forma segura"""
+    if n is None:
+        return "N/A"
+    try:
+        return f"{n:,}"
+    except:
+        return str(n)
+
+if buscar or (username and len(username.strip()) > 0):
     if not username.strip():
         st.warning("Escribe un nombre de usuario")
     else:
@@ -44,7 +53,7 @@ if buscar or (username and len(username) > 0):
                     st.info("No se pudo cargar la foto de perfil")
 
                 st.markdown(f"### @{profile.username}")
-                st.write(f"**Nombre:** {profile.full_name}")
+                st.write(f"**Nombre:** {profile.full_name or 'Sin nombre'}")
                 
                 if profile.biography:
                     st.write(f"**Biografía:** {profile.biography}")
@@ -52,9 +61,9 @@ if buscar or (username and len(username) > 0):
                     st.write("**Biografía:** Sin biografía")
 
                 col1, col2, col3 = st.columns(3)
-                col1.metric("Seguidores", f"{profile.followers:,}")
-                col2.metric("Seguidos", f"{profile.followees:,}")
-                col3.metric("Publicaciones", f"{profile.mediacount:,}")
+                col1.metric("Seguidores", format_num(profile.followers))
+                col2.metric("Seguidos", format_num(profile.followees))
+                col3.metric("Publicaciones", format_num(profile.mediacount))
 
                 st.write(f"**Verificado:** {'✅ Sí' if profile.is_verified else '❌ No'}")
                 st.write(f"**Cuenta privada:** {'🔒 Sí' if profile.is_private else '🌐 No'}")
@@ -66,10 +75,11 @@ if buscar or (username and len(username) > 0):
 
             except Exception as e:
                 st.error(
-                    "No se pudo obtener el perfil.\n\n"
+                    "No se pudo obtener el perfil completo.\n\n"
                     "Posibles causas:\n"
                     "- El usuario no existe\n"
                     "- La cuenta es privada\n"
                     "- Instagram está limitando las consultas temporalmente\n\n"
-                    f"Detalle: {str(e)}"
+                    f"Detalle técnico: {str(e)}"
                 )
+
