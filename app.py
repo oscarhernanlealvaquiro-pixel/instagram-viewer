@@ -5,7 +5,7 @@ import requests
 import streamlit as st
 from PIL import Image
 
-USUARIO_SESION = ""  # vacío = sin iniciar sesión
+USUARIO_SESION = ""  # <-- escribe aquí tu cuenta secundaria
 
 st.set_page_config(page_title="Visor de Perfiles Instagram", page_icon="📸")
 st.title("📸 Visor de Perfiles de Instagram")
@@ -53,6 +53,9 @@ if buscar:
     try:
         with st.spinner("Buscando perfil..."):
             perfil = obtener_perfil(username, USUARIO_SESION)
+    except FileNotFoundError:
+        st.error(f"No hay sesión guardada. Ejecuta: instaloader --login={USUARIO_SESION}")
+        st.stop()
     except Exception as e:
         st.warning("No se pudieron traer los datos.")
         st.link_button("Abrir perfil en Instagram", enlace)
