@@ -58,14 +58,15 @@ if buscar:
         st.warning("Escribe un nombre de usuario")
         st.stop()
 
+    enlace = f"https://www.instagram.com/{username}/"
+
     try:
         with st.spinner("Buscando perfil... espera unos segundos"):
             perfil = obtener_perfil(username)
-    except instaloader.exceptions.ProfileNotExistsException:
-        st.error("No se encontró el perfil. Revisa el nombre o inténtalo más tarde.")
-        st.stop()
     except Exception as e:
-        st.error(f"Instagram no respondió correctamente. Detalle: {e}")
+        st.warning("No se pudieron traer los datos sin iniciar sesión.")
+        st.link_button("Abrir perfil en Instagram", enlace)
+        st.caption(f"Detalle técnico: {e}")
         st.stop()
 
     # Foto de perfil
@@ -92,3 +93,4 @@ if buscar:
         st.text(f"Link externo: {perfil['link']}")
 
     st.caption(f"ID del perfil: `{perfil['id']}`")
+    st.link_button("Abrir perfil en Instagram", enlace)
